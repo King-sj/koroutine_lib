@@ -46,3 +46,5 @@ output/
 
 # cmake build folder
 build*/
+
+*.pyc

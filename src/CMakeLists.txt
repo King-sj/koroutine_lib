@@ -43,7 +43,7 @@ set_target_properties(koroutinelib_static PROPERTIES
 )
 
 set_target_properties(koroutinelib_shared PROPERTIES
-    OUTPUT_NAME "koroutinelib"
+    OUTPUT_NAME "koroutinelib_shared"
     VERSION ${PROJECT_VERSION}
     SOVERSION 0
 )

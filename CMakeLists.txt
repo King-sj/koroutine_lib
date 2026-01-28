@@ -24,10 +24,15 @@ if(NOT MSVC)
     set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} -fsanitize=address")
 endif()
 
+# Windows平台定义(不论编译器)
+if(WIN32)
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
+# 编译器特定选项
 if(MSVC)
     add_compile_options(/W4 /permissive-)
-    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
-else()
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     add_compile_options(-Wall -Wextra -Wpedantic -pthread)
 endif()
 
@@ -65,11 +70,12 @@ install(TARGETS koroutinelib_static koroutinelib_shared
 )
 
 # 生成聚合的 header
+file(GLOB KOROUTINE_HEADERS "${CMAKE_SOURCE_DIR}/include/koroutine/*.hpp")
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/include/koroutine/koroutine.hpp
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/include/koroutine
     COMMAND ${CMAKE_COMMAND} -E env "${Python3_EXECUTABLE}" ${CMAKE_SOURCE_DIR}/scripts/generate_single_header.py ${CMAKE_SOURCE_DIR}/include/koroutine ${CMAKE_BINARY_DIR}/include/koroutine/koroutine.hpp
-    DEPENDS ${CMAKE_SOURCE_DIR}/include/koroutine/*.hpp ${CMAKE_SOURCE_DIR}/scripts/generate_single_header.py
+    DEPENDS ${KOROUTINE_HEADERS} ${CMAKE_SOURCE_DIR}/scripts/generate_single_header.py
     COMMENT "Generating single header file koroutine.hpp (inlining project headers)"
 )
 
@@ -79,8 +85,9 @@ add_custom_target(koroutine_single_header
     COMMENT "Target to (re)generate single-header koroutine.hpp"
 )
 
-# Check for upstream updates
-add_custom_target(check_upstream_updates ALL
+# Check for upstream updates (optional - manual target only)
+# Run with: cmake --build build --target check_upstream_updates
+add_custom_target(check_upstream_updates
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_httplib_updates.py
     COMMENT "Checking for upstream updates in cpp-httplib..."
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
